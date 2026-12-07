@@ -1,31 +1,46 @@
+
 from models.custom import CustomUser, CustomUserCreate, CustomUserUpdate
 from dependencies.helpers import (
-    verify_password, 
+    verify_password,
     hash_password,
     create_access_token,
     decode_access_token
 )
 from dependencies.database import get_db_connection
 from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-auth2_scheme = OAuth2PasswordBearer(tokenUrl="/custom/login")
+auth2_scheme = HTTPBearer()
 
-def get_current_user(token: str = Depends(auth2_scheme)) -> CustomUser:
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(auth2_scheme)
+) -> CustomUser:
     try:
+        token = credentials.credentials
         payload = decode_access_token(token)
-        print(payload)
-        user_id: int = payload.get("user_id")
+
+        user_id = payload.get("user_id")
+
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token")
-        else:
-            user = get_user_by_id(user_id)
-            if user is None:
-                raise HTTPException(status_code=401, detail="User not found")
-            return user
-        
+
+        user = get_user_by_id(user_id)
+
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+
+        return user
+
+    except HTTPException:
+        raise
     except Exception:
-        raise HTTPException(status_code=403, detail="Not authorized to access this resource")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token"
+        )
+
+
 
 
 def create_user(user: CustomUserCreate) -> CustomUser:

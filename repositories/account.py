@@ -1,131 +1,440 @@
+
+from decimal import Decimal, ROUND_HALF_UP
+from datetime import datetime
+
 from models.account import (
-    Account, 
-    AccountType, 
-    SavingsAccount, 
-    CheckingAccount, 
+    Account,
+    AccountType,
+    SavingsAccount,
+    CheckingAccount,
     AccountCreate,
-    datetime
 )
 from dependencies.database import get_db_connection
 from dependencies.helpers import OVERDRAFT_LIMIT, INTEREST_RATE
+from services.exchange import call_exchange_api
+
+
+def _build_account(row):
+    """Convertit une ligne SQLite en objet compte."""
+
+    account_type = row["account_type"]
+
+    common_data = {
+        "account_id": row["account_id"],
+        "user_id": row["user_id"],
+        "account_type": account_type,
+        "balance": row["balance"],
+        "currency": row["currency"],
+        "created_at": row["created_at"],
+    }
+
+    if account_type == AccountType.SAVINGS.value:
+        return SavingsAccount(
+            **common_data,
+            interest_rate=INTEREST_RATE
+        )
+
+    if account_type == AccountType.CHECKING.value:
+        return CheckingAccount(
+            **common_data,
+            overdraft_limit=OVERDRAFT_LIMIT
+        )
+
+    return None
 
 
 def create_account(account: AccountCreate) -> Account:
     conn = get_db_connection()
-    cursor = conn.cursor()
-    created_at = str(datetime.now())
-    cursor.execute(
-        "INSERT INTO accounts (user_id, account_type, balance, created_at) VALUES (?, ?, ?, ?)",
-        (account.user_id, account.account_type.value, account.balance, created_at),
-    )
-    conn.commit()
-    account_id = cursor.lastrowid
-    conn.close()
 
-    if account.account_type == AccountType.SAVINGS:
-        savings_account = SavingsAccount(
-            account_id=account_id,
-            user_id=account.user_id,
-            account_type=account.account_type,
-            balance=account.balance,
-            created_at=created_at,
-            interest_rate=INTEREST_RATE
+    try:
+        cursor = conn.cursor()
+        created_at = datetime.now().isoformat()
+
+        cursor.execute(
+            """
+            INSERT INTO accounts
+            (user_id, account_type, balance, currency, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                account.user_id,
+                account.account_type.value,
+                account.balance,
+                account.currency.upper(),
+                created_at,
+            ),
         )
 
-        return savings_account
-    
-    elif account.account_type == AccountType.CHECKING:
-        checking_account = CheckingAccount(
-            account_id=account_id,
-            user_id=account.user_id,
-            account_type=account.account_type,
-            balance=account.balance,
-            created_at=created_at,
-            overdraft_limit=OVERDRAFT_LIMIT
-        )
+        account_id = cursor.lastrowid
+        conn.commit()
 
-        return checking_account
+        cursor.execute(
+            "SELECT * FROM accounts WHERE account_id = ?",
+            (account_id,)
+        )
+        return _build_account(cursor.fetchone())
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def get_account_by_id(account_id: int) -> Account | None:
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM accounts WHERE account_id = ?", (account_id,))
-    account_row = cursor.fetchone()
-    conn.close()
 
-    if account_row is None:
-        return None
-
-    account_type = account_row["account_type"]
-    if account_type == AccountType.SAVINGS:
-        savings_account = SavingsAccount(
-            account_id=account_row["account_id"],
-            user_id=account_row["user_id"],
-            account_type=account_row["account_type"],
-            balance=account_row["balance"],
-            created_at=account_row["created_at"],
-            interest_rate=INTEREST_RATE
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM accounts WHERE account_id = ?",
+            (account_id,)
         )
-        return savings_account
-    
-    elif account_type == AccountType.CHECKING:
-        checking_account = CheckingAccount(
-            account_id=account_row["account_id"],
-            user_id=account_row["user_id"],
-            account_type=account_row["account_type"],
-            balance=account_row["balance"],
-            created_at=account_row["created_at"],
-            overdraft_limit=OVERDRAFT_LIMIT
-        )
-        return checking_account
+        row = cursor.fetchone()
+        return _build_account(row) if row else None
+    finally:
+        conn.close()
 
-    return None
 
 def get_my_accounts(user_id: int) -> list[Account]:
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM accounts WHERE user_id = ?", (user_id,))
-    account_rows = cursor.fetchall()
-    conn.close()
 
-    accounts = []
-    for account_row in account_rows:
-        account_type = account_row["account_type"]
-        if account_type == AccountType.SAVINGS:
-            savings_account = SavingsAccount(
-                account_id=account_row["account_id"],
-                user_id=account_row["user_id"],
-                account_type=account_row["account_type"],
-                balance=account_row["balance"],
-                created_at=account_row["created_at"],
-                interest_rate=INTEREST_RATE
-            )
-            accounts.append(savings_account)
-        
-        elif account_type == AccountType.CHECKING:
-            checking_account = CheckingAccount(
-                account_id=account_row["account_id"],
-                user_id=account_row["user_id"],
-                account_type=account_row["account_type"],
-                balance=account_row["balance"],
-                created_at=account_row["created_at"],
-                overdraft_limit=OVERDRAFT_LIMIT
-            )
-            accounts.append(checking_account)
-
-    return accounts
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM accounts WHERE user_id = ?",
+            (user_id,)
+        )
+        rows = cursor.fetchall()
+        return [
+            account
+            for row in rows
+            if (account := _build_account(row)) is not None
+        ]
+    finally:
+        conn.close()
 
 
 def remove_account(user_id: int, account_id: int):
     conn = get_db_connection()
-    cursor = conn.cursor()
 
-    cursor.execute("DELETE FROM accounts WHERE account_id = ? AND user_id = ?", (account_id, user_id))
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            DELETE FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (account_id, user_id)
+        )
 
-    conn.commit()
-    conn.close()
+        deleted = cursor.rowcount > 0
+        conn.commit()
+        return deleted
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
-    deleted = cursor.rowcount > 0
 
-    return deleted
+def deposit_account(user_id: int, account_id: int, amount: float):
+    amount = Decimal(str(amount))
+
+    if amount <= 0:
+        raise ValueError("Le montant du dépôt doit être positif.")
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT * FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (account_id, user_id)
+        )
+        account = cursor.fetchone()
+
+        if account is None:
+            raise ValueError("Compte introuvable.")
+
+        new_balance = Decimal(str(account["balance"])) + amount
+        now = datetime.now().isoformat()
+
+        cursor.execute(
+            """
+            UPDATE accounts
+            SET balance = ?, updated_at = ?
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (float(new_balance), now, account_id, user_id)
+        )
+
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (user_id, account_id, transaction_type, amount,
+             currency, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                account_id,
+                "deposit",
+                float(amount),
+                account["currency"],
+                now
+            )
+        )
+
+        conn.commit()
+
+        return {
+            "message": "Dépôt effectué avec succès.",
+            "account_id": account_id,
+            "amount": float(amount),
+            "currency": account["currency"],
+            "new_balance": float(new_balance)
+        }
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def withdraw_account(user_id: int, account_id: int, amount: float):
+    amount = Decimal(str(amount))
+
+    if amount <= 0:
+        raise ValueError("Le montant du retrait doit être positif.")
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT * FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (account_id, user_id)
+        )
+        account = cursor.fetchone()
+
+        if account is None:
+            raise ValueError("Compte introuvable.")
+
+        balance = Decimal(str(account["balance"]))
+
+        if account["account_type"] == AccountType.CHECKING.value:
+            minimum_balance = -Decimal(str(OVERDRAFT_LIMIT))
+        else:
+            minimum_balance = Decimal("0")
+
+        new_balance = balance - amount
+
+        if new_balance < minimum_balance:
+            raise ValueError("Solde insuffisant ou découvert autorisé dépassé.")
+
+        now = datetime.now().isoformat()
+
+        cursor.execute(
+            """
+            UPDATE accounts
+            SET balance = ?, updated_at = ?
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (float(new_balance), now, account_id, user_id)
+        )
+
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (user_id, account_id, transaction_type, amount,
+             currency, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                account_id,
+                "withdrawal",
+                float(amount),
+                account["currency"],
+                now
+            )
+        )
+
+        conn.commit()
+
+        return {
+            "message": "Retrait effectué avec succès.",
+            "account_id": account_id,
+            "amount": float(amount),
+            "currency": account["currency"],
+            "new_balance": float(new_balance)
+        }
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def transfer_account(
+    user_id: int,
+    source_account_id: int,
+    destination_account_id: int,
+    amount: float
+):
+    amount = Decimal(str(amount))
+
+    if amount <= 0:
+        raise ValueError("Le montant du virement doit être positif.")
+
+    if source_account_id == destination_account_id:
+        raise ValueError("Le virement vers le même compte est interdit.")
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT * FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (source_account_id, user_id)
+        )
+        source = cursor.fetchone()
+
+        cursor.execute(
+            """
+            SELECT * FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (destination_account_id, user_id)
+        )
+        destination = cursor.fetchone()
+
+        if source is None or destination is None:
+            raise ValueError("Compte source ou destinataire introuvable.")
+
+        source_balance = Decimal(str(source["balance"]))
+
+        if source["account_type"] == AccountType.CHECKING.value:
+            minimum_balance = -Decimal(str(OVERDRAFT_LIMIT))
+        else:
+            minimum_balance = Decimal("0")
+
+        if source_balance - amount < minimum_balance:
+            raise ValueError("Solde insuffisant ou découvert autorisé dépassé.")
+
+        source_currency = source["currency"]
+        destination_currency = destination["currency"]
+
+        if source_currency == destination_currency:
+            exchange_rate = Decimal("1")
+            amount_received = amount
+        else:
+            rates_data = call_exchange_api(source_currency)
+
+            if rates_data.get("base_code") != source_currency:
+                raise ValueError("Devise de référence incorrecte.")
+
+            rate = rates_data.get("rates", {}).get(destination_currency)
+
+            if rate is None:
+                raise ValueError("Taux de change introuvable.")
+
+            exchange_rate = Decimal(str(rate))
+            amount_received = (amount * exchange_rate).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+        new_source_balance = source_balance - amount
+        new_destination_balance = (
+            Decimal(str(destination["balance"])) + amount_received
+        )
+
+        now = datetime.now().isoformat()
+
+        cursor.execute(
+            """
+            UPDATE accounts
+            SET balance = ?, updated_at = ?
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (
+                float(new_source_balance),
+                now,
+                source_account_id,
+                user_id
+            )
+        )
+
+        cursor.execute(
+            """
+            UPDATE accounts
+            SET balance = ?, updated_at = ?
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (
+                float(new_destination_balance),
+                now,
+                destination_account_id,
+                user_id
+            )
+        )
+
+        cursor.execute(
+            """
+            INSERT INTO transactions
+            (user_id, account_id, related_account_id,
+             transaction_type, amount, currency,
+             amount_received, destination_currency,
+             exchange_rate, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                source_account_id,
+                destination_account_id,
+                "transfer",
+                float(amount),
+                source_currency,
+                float(amount_received),
+                destination_currency,
+                float(exchange_rate),
+                now
+            )
+        )
+
+        conn.commit()
+
+        return {
+            "message": "Virement effectué avec succès.",
+            "source_account_id": source_account_id,
+            "destination_account_id": destination_account_id,
+            "amount_sent": float(amount),
+            "source_currency": source_currency,
+            "amount_received": float(amount_received),
+            "destination_currency": destination_currency,
+            "exchange_rate": float(exchange_rate),
+            "source_balance": float(new_source_balance),
+            "destination_balance": float(new_destination_balance)
+        }
+
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()

@@ -1,15 +1,28 @@
+
 from pydantic import BaseModel, Field
 from datetime import datetime
 from enum import Enum
+
 
 class AccountType(str, Enum):
     SAVINGS = "savings"
     CHECKING = "checking"
 
+
 class AccountCreate(BaseModel):
     user_id: int
     account_type: AccountType = AccountType.SAVINGS
-    balance: float = Field(..., ge=0, description="Initial balance of the account")
+    balance: float = Field(
+        default=0.0,
+        ge=0,
+        description="Initial balance of the account"
+    )
+    currency: str = Field(
+        default="EUR",
+        min_length=3,
+        max_length=3,
+        description="Account currency: EUR, USD, XOF..."
+    )
 
 
 class Account(BaseModel):
@@ -17,10 +30,10 @@ class Account(BaseModel):
     user_id: int
     account_type: AccountType
     balance: float
+    currency: str = "EUR"
     created_at: datetime
 
     class Config:
-        # orm_mode = True
         from_attributes = True
 
 
@@ -28,12 +41,11 @@ class SavingsAccount(Account):
     interest_rate: float
 
     class Config:
-        # orm_mode = True
         from_attributes = True
+
 
 class CheckingAccount(Account):
     overdraft_limit: float
 
     class Config:
-        # orm_mode = True
         from_attributes = True
