@@ -235,6 +235,7 @@ def deposit_account(user_id: int, account_id: int, amount: float):
 
 
 
+
 def withdraw_account(user_id: int, account_id: int, amount: float):
     amount = Decimal(str(amount))
 
@@ -258,17 +259,52 @@ def withdraw_account(user_id: int, account_id: int, amount: float):
         if account is None:
             raise ValueError("Compte introuvable.")
 
-        balance = Decimal(str(account["balance"]))
+        currency = account["currency"]
 
-        if account["account_type"] == AccountType.CHECKING.value:
-            minimum_balance = -Decimal(str(OVERDRAFT_LIMIT))
+        if currency == "EUR":
+            daily_limit = Decimal(str(DAILY_WITHDRAWAL_LIMIT_EUR))
+            minimum_balance = Decimal(str(MINIMUM_BALANCE_EUR))
+        elif currency == "XOF":
+            daily_limit = Decimal(str(DAILY_WITHDRAWAL_LIMIT_XOF))
+            minimum_balance = Decimal(str(MINIMUM_BALANCE_XOF))
         else:
-            minimum_balance = Decimal("0")
+            raise ValueError(f"Devise non prise en charge : {currency}")
 
+        # Vérifier le plafond journalier
+        today = datetime.now().date().isoformat()
+
+        cursor.execute(
+            """
+            SELECT COALESCE(SUM(amount), 0) AS total_withdrawals
+            FROM transactions
+            WHERE user_id = ?
+              AND account_id = ?
+              AND transaction_type = 'withdrawal'
+              AND DATE(created_at) = ?
+            """,
+            (user_id, account_id, today)
+        )
+
+        total_withdrawals = Decimal(
+            str(cursor.fetchone()["total_withdrawals"])
+        )
+
+        if total_withdrawals + amount > daily_limit:
+            raise ValueError(
+                f"Plafond journalier dépassé. "
+                f"Plafond autorisé : {daily_limit} {currency}. "
+                f"Déjà retiré aujourd'hui : {total_withdrawals} {currency}."
+            )
+
+        # Vérifier le solde minimum
+        balance = Decimal(str(account["balance"]))
         new_balance = balance - amount
 
         if new_balance < minimum_balance:
-            raise ValueError("Solde insuffisant ou découvert autorisé dépassé.")
+            raise ValueError(
+                f"Retrait refusé : le solde minimum obligatoire est "
+                f"de {minimum_balance} {currency}."
+            )
 
         now = datetime.now().isoformat()
 
@@ -293,20 +329,20 @@ def withdraw_account(user_id: int, account_id: int, amount: float):
                 account_id,
                 "withdrawal",
                 float(amount),
-                account["currency"],
+                currency,
                 now
             )
         )
 
-        
         conn.commit()
 
         transaction_logger.info(
-            "RETRAIT | Utilisateur: %s | Compte: %s | Montant: %s %s | Nouveau solde: %s",
+            "RETRAIT | Utilisateur: %s | Compte: %s | "
+            "Montant: %s %s | Nouveau solde: %s",
             user_id,
             account_id,
             amount,
-            account["currency"],
+            currency,
             new_balance
         )
 
@@ -314,8 +350,11 @@ def withdraw_account(user_id: int, account_id: int, amount: float):
             "message": "Retrait effectué avec succès.",
             "account_id": account_id,
             "amount": float(amount),
-            "currency": account["currency"],
-            "new_balance": float(new_balance)
+            "currency": currency,
+            "new_balance": float(new_balance),
+            "daily_withdrawals": float(total_withdrawals + amount),
+            "daily_limit": float(daily_limit),
+            "minimum_balance": float(minimum_balance)
         }
 
     except Exception:

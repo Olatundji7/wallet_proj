@@ -1,3 +1,14 @@
 2026-12-08 10:41:53,521 - INFO - transactions - VIREMENT | Utilisateur: 1 | Compte source: 1 | Compte destinataire: 2 | Montant envoyé: 5000.0 EUR | Montant reçu: 3279785.00 XOF | Taux: 655.957 | Nouveau solde source: 40000.0 | Nouveau solde destinataire: 9849355.00
 2026-12-08 10:48:24,407 - INFO - transactions - DEPOT | Utilisateur: 1 | Compte: 1 | Montant: 10000.0 EUR | Nouveau solde: 50000.0
 2026-12-08 10:49:38,169 - INFO - transactions - RETRAIT | Utilisateur: 1 | Compte: 1 | Montant: 1500.0 EUR | Nouveau solde: 48500.0
+2026-12-08 11:43:33,722 - INFO - transactions - RETRAIT | Utilisateur: 1 | Compte: 2 | Montant: 15000.0 XOF | Nouveau solde: 9834355.0
+2026-12-08 11:43:58,335 - INFO - transactions - RETRAIT | Utilisateur: 1 | Compte: 2 | Montant: 1000000.0 XOF | Nouveau solde: 8834355.0
+2026-12-08 12:04:44,096 - INFO - transactions - DEPOT | Utilisateur: 1 | Compte: 1 | Montant: 10000.0 EUR | Nouveau solde: 10000.0
+2026-12-08 12:05:12,577 - INFO - transactions - DEPOT | Utilisateur: 1 | Compte: 2 | Montant: 150000.0 XOF | Nouveau solde: 150000.0
+2026-12-08 12:07:59,610 - INFO - transactions - VIREMENT | Utilisateur: 1 | Compte source: 1 | Compte destinataire: 2 | Montant envoyé: 5000.0 EUR | Montant reçu: 3279785.00 XOF | Taux: 655.957 | Nouveau solde source: 5000.0 | Nouveau solde destinataire: 3429785.00
+2026-12-08 12:09:17,546 - INFO - transactions - DEPOT | Utilisateur: 1 | Compte: 1 | Montant: 5000.0 EUR | Nouveau solde: 10000.0
+2026-12-08 12:09:49,862 - INFO - transactions - VIREMENT | Utilisateur: 1 | Compte source: 1 | Compte destinataire: 2 | Montant envoyé: 6000.0 EUR | Montant reçu: 3935742.00 XOF | Taux: 655.957 | Nouveau solde source: 4000.0 | Nouveau solde destinataire: 7365527.00
+2026-12-08 12:10:43,588 - INFO - transactions - VIREMENT | Utilisateur: 1 | Compte source: 1 | Compte destinataire: 2 | Montant envoyé: 2000.0 EUR | Montant reçu: 1311914.00 XOF | Taux: 655.957 | Nouveau solde source: 2000.0 | Nouveau solde destinataire: 8677441.00
+2026-12-08 12:12:56,049 - INFO - transactions - DEPOT | Utilisateur: 1 | Compte: 1 | Montant: 10000.0 EUR | Nouveau solde: 12000.0
+2026-12-08 12:13:29,802 - INFO - transactions - RETRAIT | Utilisateur: 1 | Compte: 1 | Montant: 5000.0 EUR | Nouveau solde: 7000.0
+2026-12-08 12:14:28,292 - INFO - transactions - RETRAIT | Utilisateur: 1 | Compte: 2 | Montant: 1000500.0 XOF | Nouveau solde: 7676941.0
