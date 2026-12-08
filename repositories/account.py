@@ -438,3 +438,56 @@ def transfer_account(
         raise
     finally:
         conn.close()
+
+
+
+def get_account_transactions(user_id: int, account_id: int):
+    #Récupère l'historique des transactions d'un compte.
+
+    conn = get_db_connection()
+
+    try:
+        cursor = conn.cursor()
+
+        # Vérifier que le compte appartient à l'utilisateur
+        cursor.execute(
+            """
+            SELECT account_id
+            FROM accounts
+            WHERE account_id = ? AND user_id = ?
+            """,
+            (account_id, user_id)
+        )
+
+        account = cursor.fetchone()
+
+        if account is None:
+            raise ValueError("Compte introuvable ou accès non autorisé.")
+
+        # Récupérer les opérations du compte
+        cursor.execute(
+            """
+            SELECT
+                transaction_id,
+                account_id,
+                related_account_id,
+                transaction_type,
+                amount,
+                currency,
+                amount_received,
+                destination_currency,
+                exchange_rate,
+                created_at
+            FROM transactions
+            WHERE account_id = ? AND user_id = ?
+            ORDER BY created_at DESC
+            """,
+            (account_id, user_id)
+        )
+
+        transactions = cursor.fetchall()
+
+        return transactions
+
+    finally:
+        conn.close()

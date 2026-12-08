@@ -12,6 +12,7 @@ from repositories.account import (
     deposit_account,
     withdraw_account,
     transfer_account,
+    get_account_transactions
 )
 from auth.user import get_current_user
 
@@ -140,3 +141,26 @@ def transfer_endpoint(
         raise HTTPException(status_code=400, detail=str(error))
     except RuntimeError as error:
         raise HTTPException(status_code=503, detail=str(error))
+
+
+
+@router.get("/{account_id}/transactions")
+def get_transactions_endpoint(
+    account_id: int,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    try:
+        transactions = get_account_transactions(
+            current_user.user_id,
+            account_id
+        )
+
+        return {
+            "message": "Historique des transactions récupéré avec succès.",
+            "account_id": account_id,
+            "total": len(transactions),
+            "data": transactions
+        }
+
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
