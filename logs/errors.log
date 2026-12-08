@@ -1,0 +1,15 @@
+2026-12-08 10:59:08,120 - ERROR - errors - Erreur lors du dépôt | Utilisateur: 1 | Compte: 52
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 163, in deposit_account
+    raise ValueError("Compte introuvable.")
+ValueError: Compte introuvable.
+2026-12-08 10:59:59,052 - ERROR - errors - Erreur lors du virement | Utilisateur: 1 | Compte source: 1 | Compte destinataire: 8
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 367, in transfer_account
+    raise ValueError("Compte source ou destinataire introuvable.")
+ValueError: Compte source ou destinataire introuvable.
+2026-12-08 11:00:41,538 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 5
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 251, in withdraw_account
+    raise ValueError("Compte introuvable.")
+ValueError: Compte introuvable.

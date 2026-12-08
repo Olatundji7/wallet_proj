@@ -13,6 +13,26 @@ ALGORITHM = os.getenv("ALGORITHM")
 OVERDRAFT_LIMIT = float(os.getenv("OVERDRAFT_LIMIT", 100.0))
 INTEREST_RATE = float(os.getenv("INTEREST_RATE", 1.5))
 
+#Plafond de transaction
+DAILY_WITHDRAWAL_LIMIT_EUR = float(
+    os.getenv("DAILY_WITHDRAWAL_LIMIT_EUR", 10000)
+)
+
+#Solde minimum 
+MINIMUM_BALANCE_EUR = float(
+    os.getenv("MINIMUM_BALANCE_EUR", 1000)
+)
+
+DAILY_WITHDRAWAL_LIMIT_XOF = float(
+    os.getenv("DAILY_WITHDRAWAL_LIMIT_XOF", 2000000)
+)
+
+MINIMUM_BALANCE_XOF = float(
+    os.getenv("MINIMUM_BALANCE_XOF", 100000)
+)
+
+
+
 EXCHANGE_RATE = os.getenv("EXCHANGE_RATE_URL")
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")

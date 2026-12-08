@@ -11,7 +11,15 @@ from models.account import (
     AccountCreate,
 )
 from dependencies.database import get_db_connection
-from dependencies.helpers import OVERDRAFT_LIMIT, INTEREST_RATE
+from dependencies.helpers import (
+    OVERDRAFT_LIMIT,
+    INTEREST_RATE,
+    DAILY_WITHDRAWAL_LIMIT_EUR,
+    MINIMUM_BALANCE_EUR,
+    DAILY_WITHDRAWAL_LIMIT_XOF,
+    MINIMUM_BALANCE_XOF,
+)
+
 from services.exchange import call_exchange_api
 
 
@@ -191,7 +199,17 @@ def deposit_account(user_id: int, account_id: int, amount: float):
             )
         )
 
+        
         conn.commit()
+
+        transaction_logger.info(
+            "DEPOT | Utilisateur: %s | Compte: %s | Montant: %s %s | Nouveau solde: %s",
+            user_id,
+            account_id,
+            amount,
+            account["currency"],
+            new_balance
+        )
 
         return {
             "message": "Dépôt effectué avec succès.",
@@ -203,9 +221,18 @@ def deposit_account(user_id: int, account_id: int, amount: float):
 
     except Exception:
         conn.rollback()
+
+        error_logger.exception(
+            "Erreur lors du dépôt | Utilisateur: %s | Compte: %s",
+            user_id,
+            account_id
+        )
+
         raise
+
     finally:
         conn.close()
+
 
 
 def withdraw_account(user_id: int, account_id: int, amount: float):
@@ -271,7 +298,17 @@ def withdraw_account(user_id: int, account_id: int, amount: float):
             )
         )
 
+        
         conn.commit()
+
+        transaction_logger.info(
+            "RETRAIT | Utilisateur: %s | Compte: %s | Montant: %s %s | Nouveau solde: %s",
+            user_id,
+            account_id,
+            amount,
+            account["currency"],
+            new_balance
+        )
 
         return {
             "message": "Retrait effectué avec succès.",
@@ -283,9 +320,18 @@ def withdraw_account(user_id: int, account_id: int, amount: float):
 
     except Exception:
         conn.rollback()
+
+        error_logger.exception(
+            "Erreur lors du retrait | Utilisateur: %s | Compte: %s",
+            user_id,
+            account_id
+        )
+
         raise
+
     finally:
         conn.close()
+
 
 
 def transfer_account(
@@ -421,6 +467,20 @@ def transfer_account(
 
         conn.commit()
 
+        transaction_logger.info(
+            "VIREMENT | Utilisateur: %s | Compte source: %s | Compte destinataire: %s | Montant envoyé: %s %s | Montant reçu: %s %s | Taux: %s | Nouveau solde source: %s | Nouveau solde destinataire: %s",
+            user_id,
+            source_account_id,
+            destination_account_id,
+            amount,
+            source_currency,
+            amount_received,
+            destination_currency,
+            exchange_rate,
+            new_source_balance,
+            new_destination_balance
+        )
+
         return {
             "message": "Virement effectué avec succès.",
             "source_account_id": source_account_id,
@@ -436,7 +496,16 @@ def transfer_account(
 
     except Exception:
         conn.rollback()
+
+        error_logger.exception(
+            "Erreur lors du virement | Utilisateur: %s | Compte source: %s | Compte destinataire: %s",
+            user_id,
+            source_account_id,
+            destination_account_id
+        )
+
         raise
+
     finally:
         conn.close()
 
