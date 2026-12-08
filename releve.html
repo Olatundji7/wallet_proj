@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relevé de compte</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1d4ed8;
+            text-align: center;
+        }
+
+        .account-info {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .balance {
+            font-size: 25px;
+            font-weight: bold;
+            color: #15803d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .deposit {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .withdrawal {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .transfer {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 12px;
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Relevé de compte</h1>
+
+    <div class="account-info">
+        <p><strong>Numéro du compte :</strong> 1</p>
+        <p><strong>Type de compte :</strong> checking</p>
+        <p><strong>Devise :</strong> EUR</p>
+        <p><strong>Solde actuel :</strong></p>
+        <div class="balance">
+            45000.00 EUR
+        </div>
+    </div>
+
+    <h2>Historique des transactions</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Type</th>
+                <th>Montant</th>
+                <th>Devise</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            
+            <tr>
+                <td>3</td>
+
+                <td class="transfer">
+                    transfer
+                </td>
+
+                <td>10000.00</td>
+
+                <td>EUR</td>
+
+                <td>2026-12-07T23:41:24.330526</td>
+            </tr>
+            
+            <tr>
+                <td>2</td>
+
+                <td class="withdrawal">
+                    withdrawal
+                </td>
+
+                <td>150000.00</td>
+
+                <td>EUR</td>
+
+                <td>2026-12-07T23:31:15.087809</td>
+            </tr>
+            
+            <tr>
+                <td>1</td>
+
+                <td class="deposit">
+                    deposit
+                </td>
+
+                <td>5000.00</td>
+
+                <td>EUR</td>
+
+                <td>2026-12-07T23:27:31.796792</td>
+            </tr>
+            
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

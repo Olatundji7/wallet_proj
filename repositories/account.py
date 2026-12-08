@@ -1,6 +1,7 @@
 
 from decimal import Decimal, ROUND_HALF_UP
 from datetime import datetime
+from dependencies.logger import transaction_logger, error_logger
 
 from models.account import (
     Account,

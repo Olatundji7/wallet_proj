@@ -54,11 +54,13 @@ def account_statement(
         account_id
     )
 
+    
     return templates.TemplateResponse(
-        "account_statement.html",
-        {
-            "request": request,
+        request=request,
+        name="account_statement.html",
+        context={
             "account": account,
             "transactions": transactions
         }
     )
+
