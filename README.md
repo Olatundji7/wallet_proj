@@ -112,3 +112,33 @@ Les tests couvrent les opérations sur les comptes, les virements multidevises, 
 ## Dépôt GitHub
 
 [https://github.com/Olatundji7/wallet_proj](https://github.com/Olatundji7/wallet_proj)
+
+
+## Types de comptes disponibles
+
+Lors de la création d'un compte, le champ `account_type` doit contenir l'une des deux valeurs suivantes :
+
+| Type de compte | Valeur à renseigner |
+|---|---|
+| Compte courant | `checking` |
+| Compte épargne | `savings` |
+
+**Exemple de création d'un compte courant :**
+
+```json
+{
+  "account_type": "checking",
+  "balance": 100000,
+  "currency": "XOF"
+}
+```
+
+**Exemple de création d'un compte épargne :**
+
+```json
+{
+  "account_type": "savings",
+  "balance": 100000,
+  "currency": "XOF"
+}
+```
