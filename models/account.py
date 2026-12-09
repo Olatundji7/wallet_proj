@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from enum import Enum
 
@@ -26,6 +26,8 @@ class AccountCreate(BaseModel):
 
 
 class Account(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     account_id: int
     user_id: int
     account_type: AccountType
@@ -33,19 +35,10 @@ class Account(BaseModel):
     currency: str = "EUR"
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class SavingsAccount(Account):
     interest_rate: float
 
-    class Config:
-        from_attributes = True
-
 
 class CheckingAccount(Account):
     overdraft_limit: float
-
-    class Config:
-        from_attributes = True

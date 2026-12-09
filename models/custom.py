@@ -1,5 +1,7 @@
-from pydantic import BaseModel, EmailStr, Field
+
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime
+
 
 class CustomUserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
@@ -21,15 +23,13 @@ class CustomUserLogin(BaseModel):
 
 
 class CustomUser(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     user_id: int
     username: str
     email: EmailStr
     created_at: datetime
     updated_at: datetime | None = None
-
-    class Config:
-        # orm_mode = True
-        from_attributes = True
 
 
 class CustomUserInDB(CustomUser):
@@ -38,7 +38,3 @@ class CustomUserInDB(CustomUser):
 
 class CustomUserResponse(CustomUser):
     pass
-
-
-
-

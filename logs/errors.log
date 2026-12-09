@@ -103,3 +103,63 @@ Traceback (most recent call last):
   File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
     raise ValueError(
 ValueError: Retrait refusé : le solde minimum obligatoire est de 100000.0 XOF.
+2026-12-09 12:14:44,497 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 10000.0 EUR. Déjà retiré aujourd'hui : 9500.0 EUR.
+2026-12-09 12:14:44,575 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 2000000.0 XOF. Déjà retiré aujourd'hui : 1900000.0 XOF.
+2026-12-09 12:14:44,641 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 1000.0 EUR.
+2026-12-09 12:14:44,701 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 100000.0 XOF.
+2026-12-09 12:16:13,084 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 10000.0 EUR. Déjà retiré aujourd'hui : 9500.0 EUR.
+2026-12-09 12:16:13,169 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 2000000.0 XOF. Déjà retiré aujourd'hui : 1900000.0 XOF.
+2026-12-09 12:16:13,263 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 1000.0 EUR.
+2026-12-09 12:16:13,327 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 100000.0 XOF.
+2026-12-09 12:28:31,569 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 10000.0 EUR. Déjà retiré aujourd'hui : 9500.0 EUR.
+2026-12-09 12:28:31,652 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 293, in withdraw_account
+    raise ValueError(
+ValueError: Plafond journalier dépassé. Plafond autorisé : 2000000.0 XOF. Déjà retiré aujourd'hui : 1900000.0 XOF.
+2026-12-09 12:28:31,719 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 1
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 1000.0 EUR.
+2026-12-09 12:28:31,789 - ERROR - errors - Erreur lors du retrait | Utilisateur: 1 | Compte: 2
+Traceback (most recent call last):
+  File "/home/olatundji/wallet_proj/repositories/account.py", line 304, in withdraw_account
+    raise ValueError(
+ValueError: Retrait refusé : le solde minimum obligatoire est de 100000.0 XOF.
