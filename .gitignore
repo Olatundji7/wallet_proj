@@ -1,10 +1,21 @@
-__pycache__/
-
-
-.env
+# Environnement virtuel
+.venv/
 venv/
-venv1/
+env/
 
-database.db
-wallet.db
+# Variables sensibles
+.env
 
+# Base de données
+*.db
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Fichiers temporaires
+*.swp
+*.swo
+
+# Logs
+logs/
